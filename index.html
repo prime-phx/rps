@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236366f1'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%E2%9C%8C%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">RPS</span>
+        <div>
+          <h1>Rock Paper Scissors</h1>
+          <p class="subtitle">First to outsmart the machine</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          id="soundToggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle sound effects"
+          aria-pressed="true"
+          title="Toggle sound effects (M)"
+        >
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button
+          id="themeToggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle color theme"
+          title="Toggle dark/light theme (T)"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="controls-bar" aria-label="Game settings">
+      <div class="segmented" role="group" aria-label="Match mode">
+        <button class="seg-btn active" type="button" data-mode="endless">Endless</button>
+        <button class="seg-btn" type="button" data-mode="bo3">Best of 3</button>
+        <button class="seg-btn" type="button" data-mode="bo5">Best of 5</button>
+      </div>
+
+      <div class="segmented" role="group" aria-label="Computer difficulty">
+        <button class="seg-btn active" type="button" data-ai="random" title="Purely random computer moves">Fair CPU</button>
+        <button class="seg-btn" type="button" data-ai="smart" title="Adapts to your recent move patterns">Smart AI</button>
+      </div>
+    </section>
+
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div class="score-card score-user">
+        <span class="score-label">You</span>
+        <span id="userScore" class="score-value">0</span>
+        <div id="userPips" class="match-pips" aria-hidden="true"></div>
+      </div>
+
+      <div class="score-card score-ties">
+        <span class="score-label">Ties</span>
+        <span id="tieScore" class="score-value">0</span>
+        <span class="streak-pill" title="Current win streak">
+          Streak: <strong id="streakValue">0</strong>
+        </span>
+      </div>
+
+      <div class="score-card score-cpu">
+        <span class="score-label" id="cpuLabel">CPU</span>
+        <span id="computerScore" class="score-value">0</span>
+        <div id="cpuPips" class="match-pips" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="arena" aria-label="Battle arena">
+      <div class="fighter fighter-user" id="userFighter">
+        <div class="fighter-tag">You</div>
+        <div class="fighter-display" id="userDisplay" aria-label="Your choice">
+          <span class="placeholder-dot">?</span>
+        </div>
+        <div class="fighter-move-name" id="userMoveName">Ready</div>
+      </div>
+
+      <div class="arena-center">
+        <div class="vs-badge" id="vsBadge">VS</div>
+        <div class="round-counter" id="roundCounter">Round 1</div>
+      </div>
+
+      <div class="fighter fighter-cpu" id="cpuFighter">
+        <div class="fighter-tag" id="cpuFighterTag">CPU</div>
+        <div class="fighter-display" id="cpuDisplay" aria-label="Computer choice">
+          <span class="placeholder-dot">?</span>
+        </div>
+        <div class="fighter-move-name" id="cpuMoveName">Waiting</div>
+      </div>
+    </section>
+
+    <section class="result-banner" id="resultBanner" aria-live="polite" aria-atomic="true">
+      <p id="resultTitle" class="result-title">Choose your move</p>
+      <p id="resultSub" class="result-sub">Click a card below or press R, P, or S on your keyboard.</p>
+      <button id="playAgainBtn" class="play-again-btn hidden" type="button">
+        Play Again <kbd>Space</kbd>
+      </button>
+    </section>
+
+    <section class="choices" aria-label="Choose your move">
+      <button class="choice-btn" type="button" data-choice="rock" aria-label="Rock (shortcut R)">
+        <span class="choice-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M14 14L25 8L37 15L40 28L31 39L16 38L9 27L14 14Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M14 14L23 22L37 15" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M23 22L31 39" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M23 22L9 27" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="choice-name">Rock</span>
+        <span class="choice-beats">Crushes Scissors</span>
+        <kbd class="keycap">R</kbd>
+      </button>
+
+      <button class="choice-btn" type="button" data-choice="paper" aria-label="Paper (shortcut P)">
+        <span class="choice-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M13 8H28L36 16V40H13V8Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M28 8V16H36" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+            <line x1="18" y1="23" x2="30" y2="23" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="18" y1="29" x2="30" y2="29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="18" y1="35" x2="25" y2="35" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="choice-name">Paper</span>
+        <span class="choice-beats">Covers Rock</span>
+        <kbd class="keycap">P</kbd>
+      </button>
+
+      <button class="choice-btn" type="button" data-choice="scissors" aria-label="Scissors (shortcut S)">
+        <span class="choice-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="15" cy="34" r="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.6"/>
+            <circle cx="33" cy="34" r="5.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.6"/>
+            <path d="M18.5 29.5L34 10" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M29.5 29.5L14 10" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="24" cy="22.5" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="choice-name">Scissors</span>
+        <span class="choice-beats">Cuts Paper</span>
+        <kbd class="keycap">S</kbd>
+      </button>
+    </section>
+
+    <section class="history-section" aria-label="Recent rounds">
+      <div class="history-header">
+        <span class="history-title">Recent Rounds</span>
+        <div class="stats-summary">
+          <span>Best Streak: <strong id="bestStreakValue">0</strong></span>
+          <span class="dot-sep" aria-hidden="true">•</span>
+          <span>Win Rate: <strong id="winRateValue">0%</strong></span>
+        </div>
+      </div>
+      <ul id="historyList" class="history-list">
+        <li class="history-empty">No rounds played yet.</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <button id="resetBtn" class="reset-btn" type="button">
+        Reset Scores
+      </button>
+      <span class="shortcuts-hint">Keys: <kbd>R</kbd> <kbd>P</kbd> <kbd>S</kbd> • <kbd>M</kbd> Mute • <kbd>T</kbd> Theme</span>
+    </footer>
+  </main>
+</body>
+</html>
